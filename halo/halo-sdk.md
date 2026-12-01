@@ -83,4 +83,4 @@ Refer to the [Bluetooth LE API documentation](/halo/halo-sdk-bluetooth-specs) an
 
 ## Firmware Customization
 
-Halo is developed by hackers for hackers, so even though we don't recommend it for most users, Halo's open-source firmware can be customized. Find the official firmware [on GitHub (coming soon)]().
+Halo is developed by hackers for hackers, so even though we don't recommend it for most users, Halo's open-source firmware can be customized. Find the official firmware [on GitHub](https://github.com/brilliantlabsAR/halo-firmware).

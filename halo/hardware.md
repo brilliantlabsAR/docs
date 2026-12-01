@@ -63,7 +63,7 @@ The firmware is fully updatable over the air (OTA) using MCUboot and BLE. If you
 
 Halo is intended to be used with the officially provided firmware from Brilliant, however it is possible to customize the firmware if desired.
 
-If you wish to view the source code, or use it as a starting point for your custom firmware, visit the [Halo codebase repository (coming soon)]().
+If you wish to view the source code, or use it as a starting point for your custom firmware, visit the [Halo firmware repository](https://github.com/brilliantlabsAR/halo-firmware).
 
 ---
 
