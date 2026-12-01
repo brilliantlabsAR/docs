@@ -42,10 +42,11 @@ There's no special cables or setup needed. Lua on Halo is accessed solely over B
 |:---------|:-----------------|:------|
 | File storage | about 120 KB | Free space after `frame.file.remove_all()`. Files are stored in 1 KB blocks, so any file over 64 bytes takes at least 1 KB |
 | Lua memory, total | about 690 KB | Shared with the firmware. Features such as the microphone use some of it while they run |
-| Lua memory, one object | about 265 KB | The largest single string, table or buffer |
+| Lua memory, one object | about 440 KB (about 380 KB while the microphone runs) | The largest single table or buffer |
+| Largest built string | about 265 KB | `string.rep`, `table.concat` and `string.format` hold a build buffer and the result at the same time |
 | Camera image buffer | 128 KB, separate | Doesn't use file storage or Lua memory. A `"VERY_HIGH"` capture is about 80–85 KB |
 
-Lua memory is made of two regions that Lua sees as one. Many objects together can use most of the total, but no single object can be bigger than about 265 KB. `collectgarbage("count")` reports how much memory the Lua VM is using (in KB), not how much is left.
+Lua memory is made of two regions that Lua sees as one. Many objects together can use most of the total, but no single object can be bigger than the largest free block of one region. `collectgarbage("count")` reports how much memory the Lua VM is using (in KB), not how much is left.
 
 To move large data such as a camera image, read and send it in chunks of `frame.bluetooth.max_length()` bytes instead of building one large string. A camera capture can be sent to the host without saving it to a file (see [Camera](#camera)).
 
