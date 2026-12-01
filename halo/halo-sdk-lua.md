@@ -15,7 +15,7 @@ grand_parent: Halo
 Lua is a tiny and extensible scripting language that's designed to be power efficient and quick to learn. Halo features a Lua virtual machine based on Lua 5.4, with dedicated hardware APIs that allow direct access to all of Halo's peripherals.
 
 {: .note }
-The Lua virtual machine on Halo has a subset of the standard library. Lua's standard `io` and `os` libraries are not present. The global `require()` function loads modules from the device filesystem with standard Lua semantics: `require("myapp")` runs `/myapp.lua`, caches the result in `package.loaded`, and returns the module's return value.\
+The Lua virtual machine on Halo has a subset of the standard library. Lua's standard `io` and `os` libraries are not present. The global `require()` function loads modules from the device filesystem: `require("myapp")` runs `/myapp.lua` and returns the module's return value. Unlike standard Lua, there is no `package.loaded` cache: every call loads and runs the file again, so require a stateful module once and pass it to the code that needs it.\
 \
 On power-on and after a restart, if `/main.lua` is present, it is automatically `require`d (executed).
 
@@ -35,6 +35,19 @@ There's no special cables or setup needed. Lua on Halo is accessed solely over B
 | Camera image processing | Fixed JPEG output | Configurable [libmpix](https://libmpix.org/) pipeline (`frame.camera.mpix`) |
 | Sleep modes | `sleep()` deep sleep | `sleep()`, `standby()`, `light_sleep()`, `ship_mode()` |
 | Firmware update | `frame.update()` → Nordic DFU | MCUboot/SMP over BLE |
+
+### Memory and storage limits
+
+| Resource | Available to Lua | Notes |
+|:---------|:-----------------|:------|
+| File storage | about 120 KB | Free space after `frame.file.remove_all()`. Files are stored in 1 KB blocks, so any file over 64 bytes takes at least 1 KB |
+| Lua memory, total | about 690 KB | Shared with the firmware. Features such as the microphone use some of it while they run |
+| Lua memory, one object | about 265 KB | The largest single string, table or buffer |
+| Camera image buffer | 128 KB, separate | Doesn't use file storage or Lua memory. A `"VERY_HIGH"` capture is about 80–85 KB |
+
+Lua memory is made of two regions that Lua sees as one. Many objects together can use most of the total, but no single object can be bigger than about 265 KB. `collectgarbage("count")` reports how much memory the Lua VM is using (in KB), not how much is left.
+
+To move large data such as a camera image, read and send it in chunks of `frame.bluetooth.max_length()` bytes instead of building one large string. A camera capture can be sent to the host without saving it to a file (see [Camera](#camera)).
 
 ---
 
@@ -141,7 +154,9 @@ File system APIs for reading and writing files on the device's LittleFS storage 
 | `f:write(data)` | Write string data to file |
 | `f:close()` | Close file (important to call after writing) |
 
-Use `require("modulename")` to load a Lua module from `/modulename.lua`. It behaves like standard Lua `require`: the module is executed once, its return value is cached in `package.loaded`, and subsequent calls return the cached value.
+About 120 KB is available for files, stored in 1 KB blocks (see [Memory and storage limits](#memory-and-storage-limits)). Writes fail with an error once the storage is full.
+
+Use `require("modulename")` to load a Lua module from `/modulename.lua`. Each call loads and runs the file and returns the module's return value. Results aren't cached in `package.loaded`, so a module required in two places runs twice.
 
 ```lua
 -- Write a file
@@ -721,6 +736,8 @@ Camera capture APIs. Halo's camera captures images in JPEG format. Only 640px re
 | `frame.camera.power_save(flag)` | `true` to sleep the camera; `false` to wake it |
 
 Quality options: `"VERY_HIGH"`, `"HIGH"`, `"MEDIUM"`, `"LOW"`, `"VERY_LOW"`. The setting selects the encoder's quantization level; the encoder has four levels, so `"LOW"` and `"VERY_LOW"` produce the same output. A 640px capture encodes to roughly 80/47/25/16 KB from `"VERY_HIGH"` down to `"LOW"`.
+
+The captured JPEG is held in a dedicated 128 KB buffer, separate from file storage and Lua memory. Only the chunks returned by `frame.camera.read()` use Lua memory, so the example below streams a full image without saving it to a file.
 
 If the camera is in power save mode, call `camera.power_save(false)` before capturing.
 
