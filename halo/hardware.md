@@ -100,7 +100,7 @@ The microphones support multiple power modes — from a 310 µA high quality mod
 
 ## Speakers
 
-Halo features stereo bone conduction speakers from Thor Innovation, driven by a [TPA2011D1](https://www.ti.com/product/TPA2011D1) 3.2W mono Class-D audio power amplifier from Texas Instruments. The TPA2011D1 is a filter-free Class-D amp in a tiny 1.21×1.16mm DSBGA package, with 95% efficiency, 1.5mA quiescent current, and auto-recovering short-circuit and thermal overload protection. Audio data is streamed from the host to Halo over a dedicated Bluetooth AUDIO TX characteristic, bypassing the Lua VM for low-latency delivery. Both PCM and LC3 audio formats are supported.
+Halo features stereo bone conduction speakers from Thor Innovation, each driven by its own [MAX98357A](https://www.analog.com/en/products/max98357a.html) 3.2W mono Class-D audio power amplifier from Analog Devices. The MAX98357A is a filterless Class-D amp in a tiny 9-pin WLP package that takes digital audio directly over I2S, so no separate DAC or codec is needed. Both amplifiers share one I2S bus from the Bluetooth MCU. Audio data is streamed from the host to Halo over a dedicated Bluetooth AUDIO TX characteristic, bypassing the Lua VM for low-latency delivery. Both PCM and LC3 audio formats are supported.
 
 ![Position of the speakers on Halo](/halo/images/halo-speaker.jpeg)
 
