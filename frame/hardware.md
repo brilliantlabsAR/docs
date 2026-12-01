@@ -173,8 +173,6 @@ It also contains a 140mAh rechargeable li-ion cell which allows for a top-up of 
 
 ## Mechanical
 
-**Details coming soon**
-
 ### Frame
 
 [Download the 3D Model in STL format](/frame/frame.stl)

@@ -38,18 +38,14 @@ The API specification is still undergoing heavy development. Some of them may ch
 
 ### Display
 
-The display engine allows drawing of text, sprites and vectors. These elements can be layered atop one another simply in the order they are called, and then be displayed in one go using the `show()` function.
+The display engine allows drawing of text and sprites. These elements can be layered atop one another simply in the order they are called, and then be displayed in one go using the `show()` function.
 
 The Frame display is capable of rendering up to 16 colors at one time. These colors are preset by default, however each color can be overridden.
-
-{: .note }
-The vector command is not yet implemented.
 
 | API&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| Description |
 |:---------|:------------|
 | `frame.display.text(string, x, y, {color='WHITE', spacing=4})`          | Prints the given `string` to the display at `x` and `y`. A `color` can optionally be provided to print the text in one of the [16 palette colors](#color-palette).  `spacing` can optionally be provided to adjust the character spacing of the printed text.  [Details below](#displaying-text)
 | `frame.display.bitmap(x, y, width, color_format, palette_offset, data)` | Prints raw bitmap data to the display at coordinates `x` and `y`. `width` should be the width of the bitmap. `color_format` should be either `2`, `4`, or `16`. `palette_offset` offsets the colors indexed from the palette. `data` should be a string containing the bitmap data.  [Details below](#sprite-engine)
-| `frame.display.vector()`                                                | *Coming soon*
 | `frame.display.show()`                                                  | Shows the drawn objects on the display.  See [below](#buffering) for more details on how buffering works.
 
 #### Buffering
