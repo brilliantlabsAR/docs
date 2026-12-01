@@ -46,7 +46,17 @@ There's no special cables or setup needed. Lua on Halo is accessed solely over B
 | Largest built string | about 265 KB | `string.rep`, `table.concat` and `string.format` hold a build buffer and the result at the same time |
 | Camera image buffer | 128 KB, separate | Doesn't use file storage or Lua memory. A `"VERY_HIGH"` capture is about 80–85 KB |
 
-Lua memory is made of two regions that Lua sees as one. Many objects together can use most of the total, but no single object can be bigger than the largest free block of one region. `collectgarbage("count")` reports how much memory the Lua VM is using (in KB), not how much is left.
+Lua memory is made of two regions that Lua sees as one. Many objects together can use most of the total, but no single object can be bigger than the largest free block of one region. `collectgarbage("count")` reports how much memory the Lua VM is using (in KB), not how much is left. From firmware 0.8.34, `frame.memory()` reports what is left:
+
+```lua
+collectgarbage()               -- count only live objects as used
+local m = frame.memory()
+print(m.free, m.largest)       -- bytes free, and the largest single allocation that would succeed
+print(m.peak, m.lua)           -- most bytes in use at once since boot, and the Lua VM's usage
+-- m.total, and m.regions.internal / m.regions.itcm with total, free, largest and peak per region
+```
+
+Values are a snapshot: the firmware allocates from the same memory, for example while the microphone runs. A call takes about half a millisecond, so check occasionally rather than every frame.
 
 To move large data such as a camera image, read and send it in chunks of `frame.bluetooth.max_length()` bytes instead of building one large string. A camera capture can be sent to the host without saving it to a file (see [Camera](#camera)).
 
@@ -81,6 +91,7 @@ System-level APIs, including power management, battery, and device info.
 | `frame.yield()` | Yield execution to allow other tasks to run |
 | `frame.reboot()` | Reboot the system immediately |
 | `frame.get_eui()` | Device EUI-64 address as a 16-character hex string |
+| `frame.memory()` | Free memory and the largest allocation that would succeed now (see [Memory and storage limits](#memory-and-storage-limits)). Firmware 0.8.34 and later |
 
 `frame.wakeup_source()` returns one of: `"unknown"`, `"timeout"`, `"button"`, `"ble"`, `"imu"`, or `"microphone"`.
 
