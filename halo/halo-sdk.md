@@ -28,7 +28,7 @@ Migrating from the Frame SDK? See the Migration guides for [Python](https://gith
 
 ## How Do Apps Run on Halo?
 
-Halo runs a power-efficient System-on-a-Chip (SoC) with relatively limited memory and processing power compared to modern smartphones. Rather than installing apps directly on Halo, it typically functions as a peripheral accessory for "host" apps running on computers or mobile devices. These host apps communicate with Halo via Bluetooth to control features like the camera, microphone, speakers, and display.
+Halo runs a power-efficient System-on-a-Chip (SoC) with relatively limited memory and processing power compared to modern smartphones. Rather than installing apps directly on Halo, it typically functions as a peripheral accessory for "host" apps running on computers or mobile devices. These host apps communicate with Halo via Bluetooth to control features like the camera, microphone, speakers, and display. Lua scripts on Halo have about 120 KB of file storage and about 690 KB of memory (see [Memory and storage limits](/halo/halo-sdk-lua#memory-and-storage-limits)).
 
 While you may write Lua scripts that execute on Halo for specific behaviors, your host app primarily drives the logic while Halo typically runs a simple event handler loop. For example, the Noa mobile app connects to Halo, receives sensor data over Bluetooth, processes it, and sends content back to Halo for display.
 
