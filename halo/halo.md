@@ -48,12 +48,12 @@ Whenever firmware updates are available for your Halo, you'll be notified in you
 
 ## Where can I download Brilliant Noa?
 
-Brilliant Noa is available now on the [Google Play Store for Android](https://play.google.com/store/apps/details?id=xyz.brilliant.noa){:target="_blank"}, and is **coming soon** to the Apple App Store for iOS.
+Brilliant Noa is available now on the [App Store](https://apps.apple.com/app/id6462873937){:target="_blank"} for iPhone and on [Google Play](https://play.google.com/store/apps/details?id=xyz.brilliant.noa){:target="_blank"} for Android.
 
 <div style="text-align:center" markdown="1">
-[<img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="Apple App Store badge" width="125"/>]()
+[<img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="Download on the App Store" width="125"/>](https://apps.apple.com/app/id6462873937){:target="_blank"}
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-[<img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play Store badge" width="125"/>](https://play.google.com/store/apps/details?id=xyz.brilliant.noa){:target="_blank"}
+[<img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" width="125"/>](https://play.google.com/store/apps/details?id=xyz.brilliant.noa){:target="_blank"}
 </div>
 
 ## Developer?

@@ -51,12 +51,12 @@ Whenever firmware updates are available for your Halo, you'll be notified in you
 
 ## Where can I download Brilliant Noa?
 
-Brilliant Noa is available now on the [Google Play Store for Android](https://play.google.com/store/apps/details?id=xyz.brilliant.noa){:target="_blank"}, and is **coming soon** to the Apple App Store for iOS.
+Brilliant Noa is available now on the [App Store](https://apps.apple.com/app/id6462873937){:target="_blank"} for iPhone and on [Google Play](https://play.google.com/store/apps/details?id=xyz.brilliant.noa){:target="_blank"} for Android.
 
 <div style="text-align:center" markdown="1">
-[<img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="Apple App Store badge" width="125"/>]()
+[<img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="Download on the App Store" width="125"/>](https://apps.apple.com/app/id6462873937){:target="_blank"}
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-[<img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play Store badge" width="125"/>](https://play.google.com/store/apps/details?id=xyz.brilliant.noa){:target="_blank"}
+[<img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" width="125"/>](https://play.google.com/store/apps/details?id=xyz.brilliant.noa){:target="_blank"}
 </div>
 
 ## Developer?
@@ -362,7 +362,7 @@ Migrating from the Frame SDK? See the Migration guides for [Python](https://gith
 
 ## How Do Apps Run on Halo?
 
-Halo runs a power-efficient System-on-a-Chip (SoC) with relatively limited memory and processing power compared to modern smartphones. Rather than installing apps directly on Halo, it typically functions as a peripheral accessory for "host" apps running on computers or mobile devices. These host apps communicate with Halo via Bluetooth to control features like the camera, microphone, speakers, and display.
+Halo runs a power-efficient System-on-a-Chip (SoC) with relatively limited memory and processing power compared to modern smartphones. Rather than installing apps directly on Halo, it typically functions as a peripheral accessory for "host" apps running on computers or mobile devices. These host apps communicate with Halo via Bluetooth to control features like the camera, microphone, speakers, and display. Lua scripts on Halo have about 120 KB of file storage and about 690 KB of memory (see [Memory and storage limits](/halo/halo-sdk-lua#memory-and-storage-limits)).
 
 While you may write Lua scripts that execute on Halo for specific behaviors, your host app primarily drives the logic while Halo typically runs a simple event handler loop. For example, the Noa mobile app connects to Halo, receives sensor data over Bluetooth, processes it, and sends content back to Halo for display.
 
@@ -1292,7 +1292,7 @@ DESCRIPTION: A reference of Lua functionality available on your Brilliant Halo.
 Lua is a tiny and extensible scripting language that's designed to be power efficient and quick to learn. Halo features a Lua virtual machine based on Lua 5.4, with dedicated hardware APIs that allow direct access to all of Halo's peripherals.
 
 {: .note }
-The Lua virtual machine on Halo has a subset of the standard library. Lua's standard `io` and `os` libraries are not present. The global `require()` function loads modules from the device filesystem with standard Lua semantics: `require("myapp")` runs `/myapp.lua`, caches the result in `package.loaded`, and returns the module's return value.\
+The Lua virtual machine on Halo has a subset of the standard library. Lua's standard `io` and `os` libraries are not present. The global `require()` function loads modules from the device filesystem: `require("myapp")` runs `/myapp.lua` and returns the module's return value. Unlike standard Lua, there is no `package.loaded` cache: every call loads and runs the file again, so require a stateful module once and pass it to the code that needs it.\
 \
 On power-on and after a restart, if `/main.lua` is present, it is automatically `require`d (executed).
 
@@ -1312,6 +1312,30 @@ There's no special cables or setup needed. Lua on Halo is accessed solely over B
 | Camera image processing | Fixed JPEG output | Configurable [libmpix](https://libmpix.org/) pipeline (`frame.camera.mpix`) |
 | Sleep modes | `sleep()` deep sleep | `sleep()`, `standby()`, `light_sleep()`, `ship_mode()` |
 | Firmware update | `frame.update()` → Nordic DFU | MCUboot/SMP over BLE |
+
+### Memory and storage limits
+
+| Resource | Available to Lua | Notes |
+|:---------|:-----------------|:------|
+| File storage | about 120 KB | Free space after `frame.file.remove_all()`. Files are stored in 1 KB blocks, so any file over 64 bytes takes at least 1 KB |
+| Lua memory, total | about 690 KB | Shared with the firmware. Features such as the microphone use some of it while they run |
+| Lua memory, one object | about 440 KB (about 380 KB while the microphone runs) | The largest single table or buffer |
+| Largest built string | about 265 KB | `string.rep`, `table.concat` and `string.format` hold a build buffer and the result at the same time |
+| Camera image buffer | 128 KB, separate | Doesn't use file storage or Lua memory. A `"VERY_HIGH"` capture is about 80–85 KB |
+
+Lua memory is made of two regions that Lua sees as one. Many objects together can use most of the total, but no single object can be bigger than the largest free block of one region. `collectgarbage("count")` reports how much memory the Lua VM is using (in KB), not how much is left. From firmware 0.8.34, `frame.memory()` reports what is left:
+
+```lua
+collectgarbage()               -- count only live objects as used
+local m = frame.memory()
+print(m.free, m.largest)       -- bytes free, and the largest single allocation that would succeed
+print(m.peak, m.lua)           -- most bytes in use at once since boot, and the Lua VM's usage
+-- m.total, and m.regions.internal / m.regions.itcm with total, free, largest and peak per region
+```
+
+Values are a snapshot: the firmware allocates from the same memory, for example while the microphone runs. A call takes about half a millisecond, so check occasionally rather than every frame.
+
+To move large data such as a camera image, read and send it in chunks of `frame.bluetooth.max_length()` bytes instead of building one large string. A camera capture can be sent to the host without saving it to a file (see [Camera](#camera)).
 
 ---
 
@@ -1344,6 +1368,7 @@ System-level APIs, including power management, battery, and device info.
 | `frame.yield()` | Yield execution to allow other tasks to run |
 | `frame.reboot()` | Reboot the system immediately |
 | `frame.get_eui()` | Device EUI-64 address as a 16-character hex string |
+| `frame.memory()` | Free memory and the largest allocation that would succeed now (see [Memory and storage limits](#memory-and-storage-limits)). Firmware 0.8.34 and later |
 
 `frame.wakeup_source()` returns one of: `"unknown"`, `"timeout"`, `"button"`, `"ble"`, `"imu"`, or `"microphone"`.
 
@@ -1418,7 +1443,9 @@ File system APIs for reading and writing files on the device's LittleFS storage 
 | `f:write(data)` | Write string data to file |
 | `f:close()` | Close file (important to call after writing) |
 
-Use `require("modulename")` to load a Lua module from `/modulename.lua`. It behaves like standard Lua `require`: the module is executed once, its return value is cached in `package.loaded`, and subsequent calls return the cached value.
+About 120 KB is available for files, stored in 1 KB blocks (see [Memory and storage limits](#memory-and-storage-limits)). Writes fail with an error once the storage is full.
+
+Use `require("modulename")` to load a Lua module from `/modulename.lua`. Each call loads and runs the file and returns the module's return value. Results aren't cached in `package.loaded`, so a module required in two places runs twice.
 
 ```lua
 -- Write a file
@@ -1998,6 +2025,8 @@ Camera capture APIs. Halo's camera captures images in JPEG format. Only 640px re
 | `frame.camera.power_save(flag)` | `true` to sleep the camera; `false` to wake it |
 
 Quality options: `"VERY_HIGH"`, `"HIGH"`, `"MEDIUM"`, `"LOW"`, `"VERY_LOW"`. The setting selects the encoder's quantization level; the encoder has four levels, so `"LOW"` and `"VERY_LOW"` produce the same output. A 640px capture encodes to roughly 80/47/25/16 KB from `"VERY_HIGH"` down to `"LOW"`.
+
+The captured JPEG is held in a dedicated 128 KB buffer, separate from file storage and Lua memory. Only the chunks returned by `frame.camera.read()` use Lua memory, so the example below streams a full image without saving it to a file.
 
 If the camera is in power save mode, call `camera.power_save(false)` before capturing.
 
