@@ -13,7 +13,7 @@ nav_enabled: true
 
 ---
 
-The Brilliant SDK for Python is available in a low-level library ([brilliant-ble](https://pypi.org/project/brilliant-ble/)) for Bluetooth LE connectivity using [Bleak](https://github.com/hbldh/bleak), an application-level library ([brilliant-msg](https://pypi.org/project/brilliant-msg/)) for passing rich objects between your host program and Halo — such as images, streamed audio, and rasterized text — and an experimental software emulator ([halo-emulator](https://github.com/brilliantlabsAR/brilliant_sdk/tree/halo/python/packages/halo_emulator)) for developing and testing Halo apps without any hardware.
+The Brilliant SDK for Python is available in a low-level library ([brilliant-ble](https://pypi.org/project/brilliant-ble/)) for Bluetooth LE connectivity using [Bleak](https://github.com/hbldh/bleak), an application-level library ([brilliant-msg](https://pypi.org/project/brilliant-msg/)) for passing rich objects between your host program and Halo — such as images, streamed audio, and rasterized text — and an experimental software emulator ([halo-emulator](https://github.com/brilliantlabsAR/brilliant_sdk/tree/main/python/packages/halo_emulator)) for developing and testing Halo apps without any hardware.
 
 The Brilliant SDK for Python also supports **Frame** devices. `brilliant-ble` automatically detects whether the connected device is a Halo or a Frame at connection time.
 
@@ -207,7 +207,7 @@ app_loop()
 
 ## `halo-emulator` package: develop without hardware (experimental)
 
-| [Source](https://github.com/brilliantlabsAR/brilliant_sdk/tree/halo/python/packages/halo_emulator){:target="_blank"} |
+| [Source](https://github.com/brilliantlabsAR/brilliant_sdk/tree/main/python/packages/halo_emulator){:target="_blank"} |
 
 The `halo-emulator` package embeds a full Lua 5.4 runtime and replaces all `frame.*` calls with Python stubs, rendering display output to a 256×256 pixel buffer. This lets you develop, test, and debug Halo Lua apps entirely in software — no hardware required.
 
@@ -222,15 +222,30 @@ The `halo-emulator` package embeds a full Lua 5.4 runtime and replaces all `fram
 ### Installation
 {: .no_toc }
 
-`halo-emulator` is not published to PyPI. Install it by cloning the `brilliant_sdk` repository — see [Installing from source](#installing-from-source) below.
+Install [halo-emulator from PyPI](https://pypi.org/project/halo-emulator/) in your Python project:
+
+```bash
+uv add halo-emulator
+# or: python -m pip install halo-emulator
+```
+
+To work on the SDK itself, see [Installing from source](#installing-from-source) below.
 
 ### Quick start
 {: .no_toc }
 
+Create a directory named `my_app` and save this as `my_app/main.lua`:
+
+```lua
+frame.display.text('Hello, Halo!', 50, 50, 0xFFFFFF)
+```
+
+Run the following Python code from the directory containing `my_app`. It saves the virtual display to `output.png`.
+
 ```python
 from halo_emulator import HaloEmulator
 
-with HaloEmulator(sandbox_dir='./my_app') as emu:
+with HaloEmulator() as emu:
     emu.load_directory('./my_app')  # copy .lua files into sandbox
     emu.start('main.lua')
     emu.wait(timeout=5.0)
@@ -285,7 +300,7 @@ emu.set_imu_raw(compass=(10, 20, 30), accel=(0, 0, 1000))
 {: .no_toc }
 
 ```python
-import time, pytest
+import pytest
 from halo_emulator import HaloEmulator
 
 @pytest.fixture
@@ -310,14 +325,14 @@ def test_display_shows_text(emulator, tmp_path):
 def test_button_press_triggers_callback(emulator, tmp_path):
     (tmp_path / 'main.lua').write_text("""
         frame.button.single(function()
-            frame.bluetooth.send('\x01')
+            frame.bluetooth.send(string.char(1))
+            frame.button.single(nil)  -- unregister so the emulator can finish
         end)
-        frame.sleep(5.0)
     """)
     emulator.start()
-    time.sleep(0.1)
     emulator.inject_button_single()
-    time.sleep(0.2)
+    emulator.wait(timeout=3.0)
+    assert not emulator.is_running()
     assert b'\x01' in emulator.get_bluetooth_sent()
 ```
 
