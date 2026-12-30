@@ -744,7 +744,7 @@ Camera capture APIs. Halo's camera captures images in JPEG format. Only 640px re
 | `frame.camera.capture(cfg)` | Start async image capture. `cfg` is a table (may be empty) with optional `resolution` (640) and `quality` |
 | `frame.camera.image_ready()` | Returns `true` when the capture is complete and ready to read |
 | `frame.camera.read(bytes)` | Read `bytes` of JPEG data. Returns `nil` when all data is consumed |
-| `frame.camera.read_raw(bytes)` | Read raw sensor data (skips JPEG header) |
+| `frame.camera.read_raw(bytes)` | Read `bytes` of the unprocessed 640×480 sensor frame (8-bit Bayer, BGGR, 307,200 bytes). Returns `nil` when all data is consumed. Unlike on Frame, this is not the JPEG without its header |
 | `frame.camera.power_save(flag)` | `true` to sleep the camera; `false` to wake it |
 
 Quality options: `"VERY_HIGH"`, `"HIGH"`, `"MEDIUM"`, `"LOW"`, `"VERY_LOW"`. The setting selects the encoder's quantization level; the encoder has four levels, so `"LOW"` and `"VERY_LOW"` produce the same output. A 640px capture encodes to roughly 80/47/25/16 KB from `"VERY_HIGH"` down to `"LOW"`.
